@@ -1,8 +1,9 @@
 import sqlite3
 from datetime import date, timedelta
+from pathlib import Path                        # ← NEW line (an import goes with the others)
 from mcp.server import MCPServer
 
-DB = "deadlines.db"
+DB = Path(__file__).parent / "deadlines.db"     # ← REPLACED line
 mcp = MCPServer("DeadlineDesk")
 
 def get_conn():
@@ -80,3 +81,6 @@ def delete_deadline(deadline_id: int) -> str:
     if cur.rowcount == 0:
         return f"No deadline found with id #{deadline_id}"
     return f"Deleted deadline #{deadline_id} 🗑️"
+
+if __name__ == "__main__":
+    mcp.run()
