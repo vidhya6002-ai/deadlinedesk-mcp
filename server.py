@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from mcp.server import MCPServer
 from extractor import extract_deadlines
+from extractor import extract_deadlines, pdf_to_text
 
 DB = Path(__file__).parent / "deadlines.db"   # always next to server.py
 mcp = MCPServer("DeadlineDesk")
@@ -149,6 +150,16 @@ def import_deadlines(text: str) -> str:
         "then call add_deadline for each one I approve.\n\n"
         f"Text:\n{text}"
     )
+    
+@mcp.prompt()
+def import_syllabus(pdf_path: str) -> str:
+    """Import all deadlines from a syllabus PDF."""
+    return (
+        f"Call the extract_deadlines_from_pdf tool with pdf_path='{pdf_path}'. "
+        "Show me the deadlines as a table, flag any dates that were calculated "
+        "rather than written explicitly, ask me to confirm, then call "
+        "add_deadline for each one I approve."
+    )
 
 @mcp.tool()
 def extract_deadlines_from_text(text: str) -> list[dict]:
@@ -162,6 +173,28 @@ def extract_deadlines_from_text(text: str) -> list[dict]:
         return [{"error": f"Extraction failed: {e}"}]
     return [d.model_dump() for d in found]
 
+@mcp.tool()
+def extract_deadlines_from_pdf(pdf_path: str) -> list[dict]:
+    """ALWAYS use this tool when the user gives a path to a syllabus, notice
+    or schedule PDF on this computer. pdf_path is the full path to the file.
+    Returns a PREVIEW only; nothing is saved. Show the list to the user,
+    then call add_deadline for each one they confirm."""
+    path = Path(pdf_path.strip().strip('"'))   # Windows "Copy as path" adds quotes
+
+    if path.suffix.lower() != ".pdf":
+        return [{"error": "Please give a path to a .pdf file."}]
+    if not path.exists():
+        return [{"error": f"File not found: {path}"}]
+
+    text = pdf_to_text(str(path))
+    if not text.strip():
+        return [{"error": "No text found. This PDF may be a scanned image."}]
+
+    try:
+        found = extract_deadlines(text[:100_000])   # cap very long PDFs
+    except Exception as e:
+        return [{"error": f"Extraction failed: {e}"}]
+    return [d.model_dump() for d in found]
 
 if __name__ == "__main__":
     mcp.run()

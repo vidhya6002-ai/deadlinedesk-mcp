@@ -130,3 +130,16 @@ async def test_extract_tool_returns_preview(client, monkeypatch):
     # Preview only: nothing should be saved
     result = await client.call_tool("upcoming_deadlines", {"days": 30})
     assert result.structured_content["result"] == []
+    
+@pytest.mark.anyio
+async def test_pdf_tool_rejects_non_pdf(client):
+    result = await client.call_tool("extract_deadlines_from_pdf", {"pdf_path": "notes.txt"})
+    assert "error" in result.structured_content["result"][0]
+
+
+@pytest.mark.anyio
+async def test_pdf_tool_missing_file(client):
+    result = await client.call_tool(
+        "extract_deadlines_from_pdf", {"pdf_path": "does_not_exist.pdf"}
+    )
+    assert "File not found" in result.structured_content["result"][0]["error"]

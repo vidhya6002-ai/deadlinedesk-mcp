@@ -5,6 +5,7 @@ from typing import Optional
 from dotenv import load_dotenv
 from google import genai
 from pydantic import BaseModel, Field
+from pypdf import PdfReader
 
 # Load GEMINI_API_KEY from the .env file next to this script
 load_dotenv(Path(__file__).parent / ".env")
@@ -27,6 +28,12 @@ class ExtractionResult(BaseModel):
 
 
 # ───────────── 2. FILL: ask Gemini to fill the form ─────────────
+
+def pdf_to_text(path: str) -> str:
+    """Pull all the text out of a PDF, page by page."""
+    reader = PdfReader(path)
+    return "\n".join(page.extract_text() or "" for page in reader.pages)
+
 
 def extract_deadlines(text: str) -> list[ExtractedDeadline]:
     """Turn messy text (email, message, notice) into a list of deadlines."""
