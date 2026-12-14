@@ -114,3 +114,19 @@ async def test_course_resource_filters_by_course(client):
 async def test_weekly_plan_prompt(client):
     result = await client.get_prompt("weekly_plan", {"hours_per_day": "4"})
     assert "4 hours per day" in result.messages[0].content.text
+    
+@pytest.mark.anyio
+async def test_extract_tool_returns_preview(client, monkeypatch):
+    from extractor import ExtractedDeadline
+
+    fake = [ExtractedDeadline(title="Lab 4 report", course="22AIE205", due_date=in_days(4))]
+    # Replace the real Gemini call with a fake one
+    monkeypatch.setattr(server, "extract_deadlines", lambda text: fake)
+
+    result = await client.call_tool("extract_deadlines_from_text", {"text": "any email"})
+    items = result.structured_content["result"]
+    assert items[0]["title"] == "Lab 4 report"
+
+    # Preview only: nothing should be saved
+    result = await client.call_tool("upcoming_deadlines", {"days": 30})
+    assert result.structured_content["result"] == []

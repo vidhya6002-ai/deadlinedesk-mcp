@@ -2,6 +2,7 @@ import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
 from mcp.server import MCPServer
+from extractor import extract_deadlines
 
 DB = Path(__file__).parent / "deadlines.db"   # always next to server.py
 mcp = MCPServer("DeadlineDesk")
@@ -139,6 +140,17 @@ def weekly_plan(hours_per_day: int = 3) -> str:
         "finish each task one day before it's due. Show it as a table."
     )
 
+
+@mcp.tool()
+def extract_deadlines_from_text(text: str) -> list[dict]:
+    """Find all deadlines in a pasted email, message or notice.
+    Returns a PREVIEW only; nothing is saved. Show the list to the user,
+    then call add_deadline for each one they confirm."""
+    try:
+        found = extract_deadlines(text)
+    except Exception as e:
+        return [{"error": f"Extraction failed: {e}"}]
+    return [d.model_dump() for d in found]
 
 if __name__ == "__main__":
     mcp.run()
