@@ -5,40 +5,42 @@ An MCP (Model Context Protocol) server that lets AI assistants like Claude
 manage your academic deadlines through natural conversation.
 
 > "Add AI assignment 3, due Dec 22" → saved.
-> "What's due this week?" → instant list.
+> "Make my weekly study plan" → a day-by-day schedule built from your deadlines.
 
 https://github.com/user-attachments/assets/a9a2eac6-5fef-4034-aa88-281edb9a7051
->
-> 
 
 ## Features
 - ➕ Add deadlines with input validation (date format, no past dates, no empty titles)
 - 📋 List upcoming deadlines within N days
-- ✅ Mark deadlines as done
-- 🗑️ Delete deadlines
+- ✅ Mark deadlines done · 🗑️ Delete deadlines
+- 📚 Read deadlines per course as MCP resources
+- 🗓️ One-click weekly study plan prompt
 - 🔌 Works with any MCP host (Claude Desktop, VS Code, Cursor)
 
 ## Tech Stack
-Python 3.13 · MCP Python SDK v2 · SQLite
+Python 3.13 · MCP Python SDK v2 · SQLite · pytest · GitHub Actions
 
-## MCP Tools
-| Tool | Description |
-|---|---|
-| `add_deadline(title, course, due_date)` | Add a new deadline (YYYY-MM-DD) |
-| `upcoming_deadlines(days)` | List pending deadlines due within N days |
-| `mark_done(deadline_id)` | Mark a deadline as completed |
-| `delete_deadline(deadline_id)` | Delete a deadline |
+## MCP Capabilities
+| Type | Name | What it does |
+|---|---|---|
+| Tool | `add_deadline(title, course, due_date)` | Add a deadline (YYYY-MM-DD) |
+| Tool | `upcoming_deadlines(days)` | Pending deadlines due within N days |
+| Tool | `mark_done(deadline_id)` | Mark a deadline completed |
+| Tool | `delete_deadline(deadline_id)` | Delete a deadline |
+| Resource | `deadlines://all` | All pending deadlines |
+| Resource | `deadlines://course/{code}` | Pending deadlines for one course |
+| Prompt | `weekly_plan(hours_per_day)` | 7-day study plan from upcoming deadlines |
 
 ## Setup
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install "mcp[cli]"
+pip install -r requirements.txt
 mcp dev server.py      # test in MCP Inspector
 ```
 
 ### Connect to Claude Desktop
-Add to `claude_desktop_config.json`:
+Settings → Developer → Edit Config, then add:
 ```json
 {
   "mcpServers": {
@@ -49,9 +51,18 @@ Add to `claude_desktop_config.json`:
   }
 }
 ```
+Fully restart Claude Desktop afterwards.
+
+## Testing
+```bash
+pytest -v
+```
+9 tests cover every tool, input validation, resources and prompts. Each test runs
+against its own temporary database, and all tests run automatically on every push
+via GitHub Actions.
 
 ## Roadmap
-- [x] Week 1: MCP server with CRUD tools
+- [x] Week 1: MCP server with tools, resources, prompts, tests and CI
 - [ ] Week 2: Auto-extract deadlines from emails & syllabus PDFs
 - [ ] Week 3: ML model to predict effort & prioritise tasks
 - [ ] Week 4: RAG over course documents
