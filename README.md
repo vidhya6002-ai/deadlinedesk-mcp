@@ -7,6 +7,10 @@ manage your academic deadlines through natural conversation.
 > "Add AI assignment 3, due Dec 22" → saved.
 > "What's due this week?" → instant list.
 
+https://github.com/user-attachments/assets/a9a2eac6-5fef-4034-aa88-281edb9a7051
+>
+> 
+
 ## Features
 - ➕ Add deadlines with input validation (date format, no past dates, no empty titles)
 - 📋 List upcoming deadlines within N days
