@@ -14,16 +14,21 @@ def get_conn():
 
 
 # Create the table once, if it doesn't exist yet
-with get_conn() as conn:
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS deadlines (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            course TEXT,
-            due_date TEXT NOT NULL,
-            done INTEGER DEFAULT 0
-        )
-    """)
+def init_db():
+    """Create the table if it doesn't exist yet."""
+    with get_conn() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS deadlines (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                course TEXT,
+                due_date TEXT NOT NULL,
+                done INTEGER DEFAULT 0
+            )
+        """)
+
+
+init_db()
 
 
 # ───────────── TOOLS (Do) ─────────────
