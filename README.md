@@ -1,4 +1,5 @@
 # 📅 DeadlineDesk MCP
+![Tests](https://github.com/vidhya6002-ai/deadlinedesk-mcp/actions/workflows/tests.yml/badge.svg)
 
 An MCP (Model Context Protocol) server that lets AI assistants like Claude
 manage your academic deadlines through natural conversation.
