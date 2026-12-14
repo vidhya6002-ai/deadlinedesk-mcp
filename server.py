@@ -1,15 +1,17 @@
 import sqlite3
 from datetime import date, timedelta
-from pathlib import Path                        # ← NEW line (an import goes with the others)
+from pathlib import Path
 from mcp.server import MCPServer
 
-DB = Path(__file__).parent / "deadlines.db"     # ← REPLACED line
+DB = Path(__file__).parent / "deadlines.db"   # always next to server.py
 mcp = MCPServer("DeadlineDesk")
+
 
 def get_conn():
     conn = sqlite3.connect(DB)
-    conn.row_factory = sqlite3.Row   # lets you read rows like dicts
+    conn.row_factory = sqlite3.Row
     return conn
+
 
 # Create the table once, if it doesn't exist yet
 with get_conn() as conn:
@@ -22,6 +24,9 @@ with get_conn() as conn:
             done INTEGER DEFAULT 0
         )
     """)
+
+
+# ───────────── TOOLS (Do) ─────────────
 
 @mcp.tool()
 def add_deadline(title: str, course: str, due_date: str) -> str:
@@ -45,23 +50,25 @@ def add_deadline(title: str, course: str, due_date: str) -> str:
         )
     return f"Added #{cur.lastrowid}: {title} ({course}) due {due}"
 
+
 @mcp.tool()
 def upcoming_deadlines(days: int = 7) -> list[dict]:
     """List pending deadlines due within the next `days` days, soonest first."""
     limit = (date.today() + timedelta(days=days)).isoformat()
     with get_conn() as conn:
-        rows = conn.execute(                                   # R = SELECT
+        rows = conn.execute(
             "SELECT id, title, course, due_date FROM deadlines "
             "WHERE done = 0 AND due_date <= ? ORDER BY due_date",
             (limit,),
         ).fetchall()
     return [dict(r) for r in rows]
 
+
 @mcp.tool()
 def mark_done(deadline_id: int) -> str:
     """Mark a deadline as completed using its id."""
     with get_conn() as conn:
-        cur = conn.execute(                                    # U = UPDATE
+        cur = conn.execute(
             "UPDATE deadlines SET done = 1 WHERE id = ?",
             (deadline_id,),
         )
@@ -74,13 +81,16 @@ def mark_done(deadline_id: int) -> str:
 def delete_deadline(deadline_id: int) -> str:
     """Permanently delete a deadline using its id."""
     with get_conn() as conn:
-        cur = conn.execute(                                    # D = DELETE
+        cur = conn.execute(
             "DELETE FROM deadlines WHERE id = ?",
             (deadline_id,),
         )
     if cur.rowcount == 0:
         return f"No deadline found with id #{deadline_id}"
     return f"Deleted deadline #{deadline_id} 🗑️"
+
+
+# ───────────── RESOURCES (Read) ─────────────
 
 @mcp.resource("deadlines://course/{code}")
 def course_deadlines(code: str) -> str:
@@ -95,6 +105,24 @@ def course_deadlines(code: str) -> str:
         return f"No pending deadlines for {code}."
     return "\n".join(f"#{r['id']} {r['title']} (due {r['due_date']})" for r in rows)
 
+
+@mcp.resource("deadlines://all")
+def all_deadlines() -> str:
+    """Every pending deadline across all courses, soonest first."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT id, title, course, due_date FROM deadlines "
+            "WHERE done = 0 ORDER BY due_date"
+        ).fetchall()
+    if not rows:
+        return "No pending deadlines. 🎉"
+    return "\n".join(
+        f"#{r['id']} {r['title']} [{r['course']}] (due {r['due_date']})" for r in rows
+    )
+
+
+# ───────────── PROMPTS (Ask) ─────────────
+
 @mcp.prompt()
 def weekly_plan(hours_per_day: int = 3) -> str:
     """Build a 7-day study plan from my upcoming deadlines."""
@@ -105,6 +133,7 @@ def weekly_plan(hours_per_day: int = 3) -> str:
         "Rules: earliest deadline first, split big tasks across days, "
         "finish each task one day before it's due. Show it as a table."
     )
+
 
 if __name__ == "__main__":
     mcp.run()
