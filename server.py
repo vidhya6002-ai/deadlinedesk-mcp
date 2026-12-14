@@ -140,10 +140,20 @@ def weekly_plan(hours_per_day: int = 3) -> str:
         "finish each task one day before it's due. Show it as a table."
     )
 
+@mcp.prompt()
+def import_deadlines(text: str) -> str:
+    """Import deadlines from a pasted email or message."""
+    return (
+        "Call the extract_deadlines_from_text tool with the text below. "
+        "Show me the extracted deadlines as a table, ask me to confirm, "
+        "then call add_deadline for each one I approve.\n\n"
+        f"Text:\n{text}"
+    )
 
 @mcp.tool()
 def extract_deadlines_from_text(text: str) -> list[dict]:
-    """Find all deadlines in a pasted email, message or notice.
+    """ALWAYS use this tool when the user pastes an email, message, notice or
+    any block of text containing deadlines. Do not extract dates yourself.
     Returns a PREVIEW only; nothing is saved. Show the list to the user,
     then call add_deadline for each one they confirm."""
     try:
@@ -151,6 +161,7 @@ def extract_deadlines_from_text(text: str) -> list[dict]:
     except Exception as e:
         return [{"error": f"Extraction failed: {e}"}]
     return [d.model_dump() for d in found]
+
 
 if __name__ == "__main__":
     mcp.run()
