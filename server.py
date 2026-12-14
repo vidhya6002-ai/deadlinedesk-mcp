@@ -82,5 +82,29 @@ def delete_deadline(deadline_id: int) -> str:
         return f"No deadline found with id #{deadline_id}"
     return f"Deleted deadline #{deadline_id} 🗑️"
 
+@mcp.resource("deadlines://course/{code}")
+def course_deadlines(code: str) -> str:
+    """All pending deadlines for one course, e.g. deadlines://course/22AIE205"""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT id, title, due_date FROM deadlines "
+            "WHERE course = ? AND done = 0 ORDER BY due_date",
+            (code,),
+        ).fetchall()
+    if not rows:
+        return f"No pending deadlines for {code}."
+    return "\n".join(f"#{r['id']} {r['title']} (due {r['due_date']})" for r in rows)
+
+@mcp.prompt()
+def weekly_plan(hours_per_day: int = 3) -> str:
+    """Build a 7-day study plan from my upcoming deadlines."""
+    return (
+        "Call the upcoming_deadlines tool with days=7. "
+        f"Then make a day-by-day study plan for the next 7 days. "
+        f"I can study {hours_per_day} hours per day. "
+        "Rules: earliest deadline first, split big tasks across days, "
+        "finish each task one day before it's due. Show it as a table."
+    )
+
 if __name__ == "__main__":
     mcp.run()
