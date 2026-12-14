@@ -24,14 +24,25 @@ with get_conn() as conn:
 
 @mcp.tool()
 def add_deadline(title: str, course: str, due_date: str) -> str:
-    """Add a deadline. due_date must be YYYY-MM-DD."""
-    date.fromisoformat(due_date)  # raises an error if the date is invalid
+    """Add a deadline. due_date must be YYYY-MM-DD and not in the past."""
+    title = title.strip()
+    if not title:
+        return "Error: title cannot be empty"
+
+    try:
+        due = date.fromisoformat(due_date)
+    except ValueError:
+        return f"Error: '{due_date}' is not a valid date. Use YYYY-MM-DD, e.g. 2026-12-18"
+
+    if due < date.today():
+        return f"Error: {due_date} is in the past"
+
     with get_conn() as conn:
-        cur = conn.execute(                                    # C = INSERT
+        cur = conn.execute(
             "INSERT INTO deadlines (title, course, due_date) VALUES (?, ?, ?)",
-            (title, course, due_date),
+            (title, course.strip(), due.isoformat()),
         )
-    return f"Added #{cur.lastrowid}: {title} ({course}) due {due_date}"
+    return f"Added #{cur.lastrowid}: {title} ({course}) due {due}"
 
 @mcp.tool()
 def upcoming_deadlines(days: int = 7) -> list[dict]:
