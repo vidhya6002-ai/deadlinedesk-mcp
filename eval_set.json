@@ -1,0 +1,14 @@
+[
+  {"id": "simple",      "text": "Lab 3 report due 20 December 2026.", "expected": ["2026-12-20"]},
+  {"id": "tomorrow",    "text": "Submit the ML quiz answers by tomorrow.", "expected": ["2026-12-15"]},
+  {"id": "weekday",     "text": "The DBMS assignment is due this Friday.", "expected": ["2026-12-18"]},
+  {"id": "no_deadline", "text": "Reminder: the library closes at 8pm today. Have a good week!", "expected": []},
+  {"id": "cancelled",   "text": "Quiz 2 on Dec 22 has been cancelled. Assignment 4 is still due Dec 24.", "expected": ["2026-12-24"]},
+  {"id": "postponed",   "text": "The OS lab exam, originally on Dec 17, is postponed to Dec 19.", "expected": ["2026-12-19"]},
+  {"id": "year_roll",   "text": "Final project report due 10th Jan.", "expected": ["2027-01-10"]},
+  {"id": "noisy",       "text": "Hey guys! 🎉 Hackathon registration closes Dec 20. The AI paper review is due on 2nd Jan 2027. Pizza party Friday!", "expected": ["2026-12-20", "2027-01-02"]},
+  {"id": "computed",    "text": "Mid-sem exam is on Jan 15. The project proposal is due one week after the mid-sem.", "expected": ["2027-01-15", "2027-01-22"]},
+  {"id": "two_weeks",   "text": "Peer review feedback must be submitted within two weeks from today.", "expected": ["2026-12-28"]},
+  {"id": "hinglish",    "text": "Bhai, DSA assignment kal tak submit karna hai!", "expected": ["2026-12-15"]},
+  {"id": "month_end",   "text": "Internship application form: last date is the end of this month.", "expected": ["2026-12-31"]}
+]

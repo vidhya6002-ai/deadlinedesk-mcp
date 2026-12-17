@@ -10,7 +10,7 @@ from pypdf import PdfReader
 # Load GEMINI_API_KEY from the .env file next to this script
 load_dotenv(Path(__file__).parent / ".env")
 
-MODEL = "gemini-3.8-flash"
+MODEL = "gemini-3.5-flash-lite"
 
 
 # ───────────── 1. FORM: the shape we want back ─────────────
@@ -35,9 +35,9 @@ def pdf_to_text(path: str) -> str:
     return "\n".join(page.extract_text() or "" for page in reader.pages)
 
 
-def extract_deadlines(text: str) -> list[ExtractedDeadline]:
+def extract_deadlines(text: str, today: date | None = None) -> list[ExtractedDeadline]:
     """Turn messy text (email, message, notice) into a list of deadlines."""
-    today = date.today()
+    today = today or date.today()
     prompt = (
         f"Today is {today.isoformat()} ({today:%A}).\n"
         "Extract every task that has a due date from the message below.\n"
