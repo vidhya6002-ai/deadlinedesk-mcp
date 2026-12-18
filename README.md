@@ -74,6 +74,7 @@ The extractor is scored on two hand-labelled sets with explicit labeling rules:
 
 Switched to Flash-Lite: equal accuracy at ~34× lower latency.
 Both eval sets score 100% F1 with Flash-Lite.
+Results were stable across 3 repeated runs of the hard set (no flaky cases).
 
 Run it yourself: `python run_eval.py` or `python run_eval.py eval_hard.json`
 
