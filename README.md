@@ -61,8 +61,24 @@ pytest -v
 against its own temporary database, and all tests run automatically on every push
 via GitHub Actions.
 
+## Evaluation
+The extractor is scored on two hand-labelled sets with explicit labeling rules:
+- `eval_set.json` (12 cases): relative dates, cancelled/postponed items, year rollover, Hinglish
+- `eval_hard.json` (10 cases): DD/MM dates, forwarded threads, signatures, past deadlines,
+  date ranges, vague dates (hallucination check)
+
+| Model | Precision | Recall | F1 | Eval time (12 cases) |
+|---|---|---|---|---|
+| gemini-3.8-flash | 100% | 100% | 100% | 677s |
+| **gemini-3.5-flash-lite** (current) | 100% | 100% | 100% | 20s |
+
+Switched to Flash-Lite: equal accuracy at ~34× lower latency.
+Both eval sets score 100% F1 with Flash-Lite.
+
+Run it yourself: `python run_eval.py` or `python run_eval.py eval_hard.json`
+
 ## Roadmap
 - [x] Week 1: MCP server with tools, resources, prompts, tests and CI
-- [ ] Week 2: Auto-extract deadlines from emails & syllabus PDFs
+- [x] Week 2: Auto-extract deadlines from emails & syllabus PDFs (Gemini, evaluated at 100% F1)
 - [ ] Week 3: ML model to predict effort & prioritise tasks
 - [ ] Week 4: RAG over course documents

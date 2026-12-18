@@ -1,0 +1,12 @@
+[
+  {"id": "past_deadline", "text": "The Lab 1 report was due Dec 10 (late submissions closed). Lab 2 is due Dec 21.", "expected": ["2026-12-21"]},
+  {"id": "two_stage",     "text": "Project: draft due Dec 20, final version due Jan 5.", "expected": ["2026-12-20", "2027-01-05"]},
+  {"id": "midnight",      "text": "Submit the essay by 11:59 PM on Sunday.", "expected": ["2026-12-20"]},
+  {"id": "numeric_dmy",   "text": "Your DBMS viva is on 04/01/2027.", "expected": ["2027-01-04"]},
+  {"id": "forwarded",     "text": "UPDATE: Assignment 3 deadline extended to Dec 23.\n\n---------- Forwarded message ----------\nFrom: Prof. Rao\nSubject: Assignment 3\nAssignment 3 is due Dec 16. No extensions.", "expected": ["2026-12-23"]},
+  {"id": "signature",     "text": "Quiz 3 is on Dec 22.\n\nRegards,\nDr. Meena\nOffice hours: Mon-Fri 9am-5pm, Room 204, Block C\nPhone: 040-2345-6789", "expected": ["2026-12-22"]},
+  {"id": "range",         "text": "Hackathon submissions open Dec 15 and close Dec 19.", "expected": ["2026-12-19"]},
+  {"id": "event_only",    "text": "Guest lecture on AI ethics on Dec 17 at 3pm. Attendance is optional.", "expected": []},
+  {"id": "vague",         "text": "The reflection essay is due sometime next week, exact date TBA.", "expected": []},
+  {"id": "parso",         "text": "Bhai, ML assignment parso tak jama karna hai.", "expected": ["2026-12-16"]}
+]

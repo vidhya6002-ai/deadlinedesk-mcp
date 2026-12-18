@@ -4,11 +4,12 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor   # ← ADD THIS
 from datetime import date
 from pathlib import Path
+import sys
 
 from extractor import extract_deadlines
 
 REFERENCE_DATE = date(2026, 12, 14)   # every answer in eval_set.json assumes this "today"
-EVAL_FILE = Path(__file__).parent / "eval_set.json"
+EVAL_FILE = Path(__file__).parent / (sys.argv[1] if len(sys.argv) > 1 else "eval_set.json")
 
 
 def score_case(expected: list[str], predicted: list[str]) -> tuple[int, int, int]:
